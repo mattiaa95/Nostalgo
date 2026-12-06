@@ -539,7 +539,9 @@ final class NDSControllerView: UIView {
                   let kind = padModifier.buttonPressed(button, now: now) {
             switch kind {
             case .turbo: INDSTurboPreferences.setTurbo(!INDSTurboPreferences.isTurbo(button), for: button)
-            case .hold: INDSHoldPreferences.setHold(!toggleButtons.contains(button), for: button)
+            // HOLD + a button holds it down right away (what players expect); the next tap lets go.
+            // The permanent «tap to hold» mode lives in Settings > Controls and Customize Layout.
+            case .hold: toggleLatch.flipHold(button)
             }
             swallowedTouches.insert(touch)
             touchButtons[touch] = []

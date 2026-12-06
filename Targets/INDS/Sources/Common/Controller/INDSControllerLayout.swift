@@ -791,20 +791,36 @@ private typealias ControllerLayout = INDSControllerLayout
 struct INDSToggleLatch {
     private(set) var latched: Set<INDSButton> = []
     private var touching: Set<INDSButton> = []
+    /// Latched by the pad's HOLD key, not by toggle mode: down now, up on the next tap of it.
+    private var oneShot: Set<INDSButton> = []
 
     mutating func update(touching now: Set<INDSButton>, toggles: Set<INDSButton>) -> Set<INDSButton> {
-        for button in now.subtracting(touching) where toggles.contains(button) {
+        for button in now.subtracting(touching) where toggles.contains(button) || oneShot.contains(button) {
             if latched.contains(button) { latched.remove(button) } else { latched.insert(button) }
         }
         touching = now
+        // The tap that let a HOLD-key button go is swallowed until its finger lifts.
+        oneShot = oneShot.filter { latched.contains($0) || now.contains($0) }
         // A button taken out of toggle mode (layout edit) must not stay latched.
-        latched.formIntersection(toggles)
-        return now.subtracting(toggles).union(latched)
+        latched.formIntersection(toggles.union(oneShot))
+        return now.subtracting(toggles.union(oneShot)).union(latched)
+    }
+
+    /// HOLD key + a button: hold it down now (or let it go if it already is). Call `update` after.
+    mutating func flipHold(_ button: INDSButton) {
+        if latched.contains(button) {
+            latched.remove(button)
+            oneShot.remove(button)
+        } else {
+            latched.insert(button)
+            oneShot.insert(button)
+        }
     }
 
     /// Pause, hide, rebuild, quit: nothing stays down.
     mutating func reset() {
         latched.removeAll()
         touching.removeAll()
+        oneShot.removeAll()
     }
 }

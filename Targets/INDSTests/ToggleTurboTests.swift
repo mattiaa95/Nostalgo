@@ -199,4 +199,19 @@ final class ToggleTurboTests: XCTestCase {
         INDSHoldPreferences.setHold(false, for: .A)
         XCTAssertFalse(INDSHoldPreferences.buttons.contains(.A))
     }
+
+    /// Tester report b93: HOLD then L must keep L down right away, and a later tap of L lets go.
+    func testHoldKeyHoldsButtonNowAndNextTapReleases() {
+        var latch = INDSToggleLatch()
+        latch.flipHold(.L)                                                     // HOLD, then L (press swallowed)
+        XCTAssertEqual(latch.update(touching: [], toggles: []), [.L])          // L is down with no finger on it
+        XCTAssertEqual(latch.update(touching: [.A], toggles: []), [.L, .A])    // other buttons still work
+        XCTAssertEqual(latch.update(touching: [], toggles: []), [.L])
+        XCTAssertEqual(latch.update(touching: [.L], toggles: []), [])          // tap L: up
+        XCTAssertEqual(latch.update(touching: [], toggles: []), [])            // lifting the finger sends nothing
+        XCTAssertEqual(latch.update(touching: [.L], toggles: []), [.L])        // back to a plain button
+        XCTAssertEqual(latch.update(touching: [], toggles: []), [])
+        latch.flipHold(.R); latch.flipHold(.R)                                 // HOLD+R twice: off again
+        XCTAssertEqual(latch.update(touching: [], toggles: []), [])
+    }
 }
