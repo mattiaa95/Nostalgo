@@ -166,8 +166,20 @@ final class INDSTurboEngine {
 enum INDSHoldPreferences {
     private static let key = "eNDSHoldButtons"
 
+    /// Build 93's HOLD key wrote this permanent mode instead of holding the button, so testers who
+    /// tried it were left with A/X/Y/L/R latching on every tap (build 94: «other buttons stop
+    /// responding while one is held»). The setting only ever shipped in that TestFlight build:
+    /// wipe it once.
+    private static let clearBuild93Leftovers: Void = {
+        let done = "eNDSHoldClearedB95"
+        guard !UserDefaults.standard.bool(forKey: done) else { return }
+        UserDefaults.standard.removeObject(forKey: key)
+        UserDefaults.standard.set(true, forKey: done)
+    }()
+
     static var buttons: Set<INDSButton> {
         get {
+            _ = clearBuild93Leftovers
             let raw = UserDefaults.standard.array(forKey: key) as? [Int] ?? []
             return Set(raw.compactMap(INDSButton.init(rawValue:)))
         }
