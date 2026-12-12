@@ -63,7 +63,7 @@ final class NDSControllerView: UIView {
     // MARK: - Subviews / State
 
     private var buttonViews: [INDSControllerButtonID: UIView] = [:]
-    private var buttonFrames: [INDSControllerButtonID: CGRect] = [:]
+    private(set) var buttonFrames: [INDSControllerButtonID: CGRect] = [:]
     /// Where every drawn button is right now, in this view's coordinates.
     /// Read by the layout probe (`INDSLayoutProbe`).
     var probeFrames: [String: CGRect] {

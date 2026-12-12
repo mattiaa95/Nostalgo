@@ -778,7 +778,19 @@ extension ThreeDSGameViewController: INDSGamepadManagerDelegate {
             let speeds = INDSSpeedPreferences.fastForwardSpeeds
             let index = speeds.firstIndex(of: INDSSpeedPreferences.fastForwardSpeed) ?? 0
             INDSSpeedPreferences.fastForwardSpeed = speeds[(index + 1) % speeds.count]
-        default: break
+        // Same as the DS screen: slot 1, the game paused while the core works.
+        case .quickSave, .quickLoad:
+            guard !stateOpInFlight else { return }
+            E3DSSetPaused(true)
+            runStateOp(action == .quickSave ? .save : .load, slot: 0)
+        case .turboToggle:
+            turbo.releaseAll()
+            turbo.suspended.toggle()
+            hudView.showToast(turbo.suspended
+                ? NSLocalizedString("Rapid fire off", comment: "")
+                : NSLocalizedString("Rapid fire on", comment: ""))
+        // ponytail: no 3DS rewind / screen-layout cycle yet; mapped buttons do nothing here.
+        case .fastForward, .rewind, .cycleScreenLayout, .swapScreens: break
         }
     }
     func gamepadManager(_ manager: INDSGamepadManager, setFastForwardActive active: Bool) {

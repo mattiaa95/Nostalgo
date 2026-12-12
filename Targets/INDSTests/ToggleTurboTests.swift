@@ -215,3 +215,51 @@ final class ToggleTurboTests: XCTestCase {
         XCTAssertEqual(latch.update(touching: [], toggles: []), [])
     }
 }
+
+/// Drives the real pad view with fake touches: HOLD + L, then other buttons (tester report b94/b95).
+final class PadHoldTouchTests: XCTestCase {
+    private final class Touch: UITouch {
+        var point: CGPoint = .zero
+        override func location(in view: UIView?) -> CGPoint { point }
+    }
+    private final class Recorder: NDSControllerViewDelegate {
+        var log: [String] = []
+        func controllerView(_ view: NDSControllerView, setButton button: INDSButton, pressed: Bool) {
+            log.append("\(button.rawValue)\(pressed ? "+" : "-")")
+        }
+    }
+
+    private func tap(_ view: NDSControllerView, _ id: INDSControllerButtonID, lift: Bool = true) -> Touch {
+        let t = Touch()
+        let f = view.buttonFrames[id]!
+        t.point = CGPoint(x: f.midX, y: f.midY)
+        view.touchesBegan([t], with: nil)
+        if lift { view.touchesEnded([t], with: nil) }
+        return t
+    }
+
+    func testHoldLThenOtherButtonsStillPress() {
+        for size in [CGSize(width: 852, height: 393), CGSize(width: 393, height: 852)] {
+            UserDefaults.standard.set(true, forKey: "eNDSShowModifierKeys")
+            let view = NDSControllerView(frame: CGRect(origin: .zero, size: size))
+            let rec = Recorder()
+            view.delegate = rec
+            view.layoutIfNeeded()
+            guard view.buttonFrames[.holdKey] != nil, view.buttonFrames[.a] != nil else {
+                return XCTFail("no frames in \(size): \(view.buttonFrames.keys)")
+            }
+            let L = INDSButton.L.rawValue, A = INDSButton.A.rawValue, B = INDSButton.B.rawValue
+            _ = tap(view, .holdKey)
+            _ = tap(view, .l)
+            XCTAssertEqual(rec.log, ["\(L)+"], "\(size)")
+            rec.log = []
+            _ = tap(view, .a)
+            XCTAssertEqual(rec.log, ["\(A)+", "\(A)-"], "\(size)")
+            rec.log = []
+            let b = tap(view, .b, lift: false)
+            XCTAssertEqual(rec.log, ["\(B)+"], "\(size)")
+            view.touchesEnded([b], with: nil)
+            view.releaseAllActiveInputs()
+        }
+    }
+}
