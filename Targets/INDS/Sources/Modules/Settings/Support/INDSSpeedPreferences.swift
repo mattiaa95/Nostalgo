@@ -11,8 +11,8 @@
 //  · `fastForwardSpeed` is what the Fast Forward button runs at. It was a
 //    flat 2x nobody could change: on a controller the Fast Forward hotkey
 //    was the only way to fast forward, and there was no way to say how fast
-//    it should go. Now the on-screen Speed button steps through the rates
-//    and a controller's hold uses whichever one is stored here.
+//    it should go. Now the on-screen Speed button steps 2x/3x/4x/off and a
+//    controller's hold uses whichever rate is stored here.
 //
 
 import Foundation
@@ -47,14 +47,18 @@ enum INDSSpeedPreferences {
         }
     }
 
-    /// The on-screen button's cycle: off → the stored rate → every faster
-    /// one → off again. `nil` in means "currently off", `nil` out means
-    /// "switch it off".
+    /// The on-screen Speed button's steps. Whole steps only: a tester asked
+    /// for 1x → 2x → 3x → 4x → 1x, and from the old «start at the stored rate»
+    /// cycle a 4x pick meant every tap was just 4x/off. The half steps stay in
+    /// Settings > Controls and the pause menu slider.
+    static let buttonSpeeds: [Double] = [2.0, 3.0, 4.0]
+
+    /// The on-screen button's cycle: off → 2x → 3x → 4x → off, always from
+    /// the bottom. `nil` in means "currently off", `nil` out means "switch it
+    /// off". A half step (a controller hold at 2.5x) goes to the next whole one.
     static func nextFastForwardSpeed(after current: Double?) -> Double? {
-        guard let current else { return fastForwardSpeed }
-        guard let index = fastForwardSpeeds.firstIndex(of: current),
-              index + 1 < fastForwardSpeeds.count else { return nil }
-        return fastForwardSpeeds[index + 1]
+        guard let current else { return buttonSpeeds[0] }
+        return buttonSpeeds.first { $0 > current }
     }
 
     /// "2x", "0.5x" — only the half steps spend a decimal place.

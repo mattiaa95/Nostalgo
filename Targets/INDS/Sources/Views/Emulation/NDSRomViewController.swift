@@ -1314,8 +1314,8 @@ final class NDSRomViewController: GCEventViewController {
         applyEffectiveSpeed()
     }
 
-    /// The on-screen Speed button is a latch, not a hold: each tap steps to
-    /// the next rate and the one after the fastest switches it off. The rate
+    /// The on-screen Speed button is a latch, not a hold: each tap steps
+    /// 2x → 3x → 4x and the one after 4x switches it off. The rate
     /// it lands on is stored, so a controller's Fast Forward hold runs at
     /// whatever was last picked here and Settings > Controls shows it.
     private func cycleFastForward() {
