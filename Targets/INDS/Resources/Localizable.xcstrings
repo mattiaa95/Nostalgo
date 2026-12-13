@@ -19848,6 +19848,64 @@
         }
       }
     },
+    "Start DS games through the console boot screen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DS-Spiele über den Startbildschirm der Konsole starten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciar juegos de DS con la pantalla de arranque de la consola"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lancer les jeux DS via l’écran de démarrage de la console"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avvia i giochi DS dalla schermata di avvio della console"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DS ゲームを本体の起動画面から始める"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "콘솔 부팅 화면을 거쳐 DS 게임 시작"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciar jogos DS pelo ecrã de arranque da consola"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запускать игры DS через экран загрузки консоли"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通过主机启动画面启动 DS 游戏"
+          }
+        }
+      }
+    },
     "Start Free Trial" : {
       "localizations" : {
         "de" : {
@@ -20724,6 +20782,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "这不是有效的网页链接。"
+          }
+        }
+      }
+    },
+    "The boot screen option needs your own BIOS and firmware; try it if a DS game stays on a white screen." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Startbildschirm-Option braucht dein eigenes BIOS und deine Firmware; probiere sie aus, wenn ein DS-Spiel auf einem weißen Bildschirm hängen bleibt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La opción de pantalla de arranque necesita tu propia BIOS y firmware; pruébala si un juego de DS se queda en pantalla blanca."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’option d’écran de démarrage nécessite votre propre BIOS et firmware ; essayez-la si un jeu DS reste sur un écran blanc."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’opzione della schermata di avvio richiede BIOS e firmware tuoi; provala se un gioco DS resta su una schermata bianca."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "起動画面オプションにはご自分の BIOS とファームウェアが必要です。DS ゲームが白い画面のまま進まないときに試してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "부팅 화면 옵션에는 본인의 BIOS와 펌웨어가 필요합니다. DS 게임이 흰 화면에서 멈추면 사용해 보세요."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A opção de ecrã de arranque precisa do teu próprio BIOS e firmware; experimenta-a se um jogo DS ficar num ecrã branco."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для экрана загрузки нужны ваши собственные BIOS и прошивка; попробуйте, если игра DS зависает на белом экране."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "启动画面选项需要你自己的 BIOS 和固件；如果 DS 游戏停在白屏，可以试试。"
           }
         }
       }

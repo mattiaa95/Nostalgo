@@ -12,6 +12,16 @@ static bool INDSThreadedRenderingEnabled(void) {
     return stored == nil ? true : [defaults boolForKey:@"eNDSThreadedRendering"];
 }
 
+/// "eNDSFirmwareBoot" — Settings › BIOS. Off by default. On, and with the
+/// player's own ARM9/ARM7 BIOS and a bootable firmware, a DS game starts the
+/// way it does on the console: through the firmware's boot screen instead of
+/// melonDS's direct boot. Some games only start that way (build 97, BLEACH The
+/// 3rd Phantom: white screen with direct boot even with real dumps). Without
+/// real dumps melonDS can't boot firmware, so it falls back to direct boot.
+static bool INDSFirmwareBootEnabled(void) {
+    return [[NSUserDefaults standardUserDefaults] boolForKey:@"eNDSFirmwareBoot"];
+}
+
 #include "INDSMPTransport.h"
 
 #import <AVFoundation/AVFoundation.h>
@@ -1146,7 +1156,8 @@ static void ApplyConsoleProfile(melonDS::Firmware &firmware, NSString *nickname,
     }
 
     nds->Reset();
-    nds->SetupDirectBoot(romFileNameStd);
+    if (!INDSFirmwareBootEnabled() || nds->NeedsDirectBoot())
+        nds->SetupDirectBoot(romFileNameStd);
     nds->Start();
 
     _runtime->nds = std::move(nds);

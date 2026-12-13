@@ -59,6 +59,7 @@ struct SettingsView: View {
     @AppStorage("eDuo3DSHardwareShaders") private var hwShaders3DS = -1
     @AppStorage("eDuo3DSCPU") private var cpu3DS = -1
     @AppStorage("eDuo3DSAccurateMul") private var accurateMul3DS = -1
+    @AppStorage("eNDSFirmwareBoot") private var firmwareBoot = false
     @State private var showingBIOSSetup = false
     @State private var showProSheet = false
     @State private var showManageSubscription = false
@@ -135,8 +136,11 @@ struct SettingsView: View {
                         SettingsHubRow(icon: "cpu.fill", iconColor: .indigo,
                                        title: "BIOS", subtitle: "Optional firmware files")
                     }
+                    Toggle("Start DS games through the console boot screen", isOn: $firmwareBoot)
                 } footer: {
                     Text("Optional — Nostalgo boots games without BIOS files; add them only if a specific game needs them.")
+                    + Text(verbatim: " ")
+                    + Text("The boot screen option needs your own BIOS and firmware; try it if a DS game stays on a white screen.")
                 }
 
                 Section {
