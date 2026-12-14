@@ -34,8 +34,8 @@ final class ThreeDSGameViewController: GCEventViewController {
     }
     private let gamepadManager = INDSGamepadManager()
     private let menuButton = UIButton(type: .system)
-    /// Same Speed latch as the DS HUD: each tap steps through `INDSSpeedPreferences.buttonSpeeds`
-    /// (2x/3x/4x) and the one after 4x switches it off. The rate is the DS's stored one, so the
+    /// Same Speed latch as the DS HUD: a tap switches between normal speed and
+    /// the stored rate; long press picks the rate. The rate is the DS's stored one, so the
     /// controller's Fast Forward hold, Settings > Controls and this button all share it.
     private let speedButton = UIButton(type: .system)
     /// nil = normal speed; a controller hold or the latch sets it (see `applySpeed`).
@@ -99,6 +99,11 @@ final class ThreeDSGameViewController: GCEventViewController {
         hudView.onPauseTapped = { [weak self] in self?.showMenu() }
         hudView.onCycleLayoutTapped = { [weak self] in self?.showScreenOptionsFromHUD() }
         hudView.onFastForwardTapped = { [weak self] in self?.cycleSpeed() }
+        hudView.onFastForwardPicked = { [weak self] speed in
+            INDSSpeedPreferences.fastForwardSpeed = speed
+            self?.latchedSpeed = speed
+            self?.applySpeed()
+        }
         view.addSubview(hudView)
         hudView.revealChrome()
         gamepadManager.delegate = self

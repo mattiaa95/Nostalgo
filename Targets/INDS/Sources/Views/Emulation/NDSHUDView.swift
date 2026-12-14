@@ -39,6 +39,8 @@ final class NDSHUDView: UIView {
     var onErrorBackTapped: (() -> Void)?
     /// Fires with the new state on every tap of the Speed pill.
     var onFastForwardTapped: (() -> Void)?
+    /// Long press on the Speed pill: the rate picked from its menu.
+    var onFastForwardPicked: ((Double) -> Void)?
 
     private let pauseButton = NDSHUDView.makeCircleButton(
         systemName: "pause.fill",
@@ -144,6 +146,14 @@ final class NDSHUDView: UIView {
         // instead of popping in ahead of any real content.
         fastForwardButton.accessibilityIdentifier = "hud.fastForward"
         fastForwardButton.addTarget(self, action: #selector(fastForwardTapped), for: .touchUpInside)
+        // Long press (a UIButton menu that is not the primary action): pick the rate.
+        fastForwardButton.menu = UIMenu(children: [UIDeferredMenuElement.uncached { [weak self] done in
+            let stored = INDSSpeedPreferences.fastForwardSpeed
+            done(INDSSpeedPreferences.fastForwardSpeeds.map { speed in
+                UIAction(title: INDSSpeedPreferences.label(speed),
+                         state: speed == stored ? .on : .off) { _ in self?.onFastForwardPicked?(speed) }
+            })
+        }])
         pauseButton.alpha = 0
         layoutButton.alpha = 0
         fastForwardButton.alpha = 0

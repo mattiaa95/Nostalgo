@@ -538,9 +538,15 @@ final class NDSRomViewController: GCEventViewController {
         hudView.onCycleLayoutTapped = { [weak self] in self?.cycleScreenLayout() }
         hudView.onErrorBackTapped = { [weak self] in self?.quitToLibrary() }
         hudView.onFastForwardTapped = { [weak self] in self?.cycleFastForward() }
+        hudView.onFastForwardPicked = { [weak self] speed in
+            INDSSpeedPreferences.fastForwardSpeed = speed
+            self?.setFastForwardHold(true, speed: speed)
+            self?.warnIfSpeedClamped()
+        }
         chrome?.pause = { [weak self] in self?.presentPauseMenu() }
         chrome?.cycleLayout = { [weak self] in self?.cycleScreenLayout() }
         chrome?.fastForward = { [weak self] in self?.cycleFastForward() }
+        chrome?.pickFastForward = { [weak self] in self?.hudView.onFastForwardPicked?($0) }
         view.addSubview(hudView)
         installPerfOverlayIfNeeded()
 
@@ -1314,8 +1320,8 @@ final class NDSRomViewController: GCEventViewController {
         applyEffectiveSpeed()
     }
 
-    /// The on-screen Speed button is a latch, not a hold: each tap steps
-    /// 2x → 3x → 4x and the one after 4x switches it off. The rate
+    /// The on-screen Speed button is a latch, not a hold: a tap switches
+    /// between normal speed and the stored rate (long press picks the rate). The rate
     /// it lands on is stored, so a controller's Fast Forward hold runs at
     /// whatever was last picked here and Settings > Controls shows it.
     private func cycleFastForward() {

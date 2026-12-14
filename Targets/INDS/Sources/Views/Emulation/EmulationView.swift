@@ -14,6 +14,7 @@ final class NDSGameChrome: ObservableObject {
     var pause: (() -> Void)?
     var cycleLayout: (() -> Void)?
     var fastForward: (() -> Void)?
+    var pickFastForward: ((Double) -> Void)?
 }
 
 struct EmulationView: View {
@@ -55,11 +56,16 @@ struct EmulationView: View {
                         }
                     }
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button { chrome.fastForward?() } label: {
+                        // Tap: on/off. Long press: pick the rate (same as the HUD pill).
+                        Menu {
+                            ForEach(INDSSpeedPreferences.fastForwardSpeeds, id: \.self) { speed in
+                                Button(INDSSpeedPreferences.label(speed)) { chrome.pickFastForward?(speed) }
+                            }
+                        } label: {
                             Label(chrome.fastForwardSpeed.map(INDSSpeedPreferences.label)
                                   ?? NSLocalizedString("Speed", comment: "HUD button caption: cycles fast forward speed"),
                                   systemImage: chrome.fastForwardSpeed == nil ? "forward" : "forward.fill")
-                        }
+                        } primaryAction: { chrome.fastForward?() }
                     }
                 }
             }
