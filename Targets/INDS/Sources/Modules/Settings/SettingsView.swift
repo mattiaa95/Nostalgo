@@ -59,6 +59,7 @@ struct SettingsView: View {
     @AppStorage("eDuo3DSHardwareShaders") private var hwShaders3DS = -1
     @AppStorage("eDuo3DSCPU") private var cpu3DS = -1
     @AppStorage("eDuo3DSAccurateMul") private var accurateMul3DS = -1
+    @AppStorage("eDuo3DSAsyncShaders") private var asyncShaders3DS = -1
     @AppStorage("eNDSFirmwareBoot") private var firmwareBoot = false
     @State private var showingBIOSSetup = false
     @State private var showProSheet = false
@@ -189,6 +190,13 @@ struct SettingsView: View {
                             Text(verbatim: "On").tag(1)
                             Text(verbatim: "Off").tag(0)
                         } label: { Text(verbatim: "3DS accurate multiplication") }
+                        // Project X Zone battle flicker (tester, 15-dic): Azahar #289/#1467, async
+                        // shader compilation on Vulkan shows a wrong frame while a shader compiles.
+                        Picker(selection: $asyncShaders3DS) {
+                            Text(verbatim: "Auto (On)").tag(-1)
+                            Text(verbatim: "On").tag(1)
+                            Text(verbatim: "Off").tag(0)
+                        } label: { Text(verbatim: "3DS async shader compilation") }
                     } header: {
                         Text(verbatim: "TestFlight diagnostics")
                     } footer: {

@@ -411,6 +411,13 @@ final class ThreeDSGameViewController: GCEventViewController {
             let cpu = defaults.object(forKey: "eDuo3DSCPU") == nil ? -1 : defaults.integer(forKey: "eDuo3DSCPU")
             let mul = defaults.object(forKey: "eDuo3DSAccurateMul") == nil ? -1 : defaults.integer(forKey: "eDuo3DSAccurateMul")
             E3DSSetCoreOptions(Int32(cpu), Int32(mul))
+            // ponytail: rides the core's existing debug env hook (E3DS.mm ApplyDebugEnv, read at
+            // load); promote to a real E3DS setter if it leaves the diagnostics section.
+            if let async = defaults.object(forKey: "eDuo3DSAsyncShaders") as? Int, async >= 0 {
+                setenv("EDUO_3DS_ASYNC", async == 1 ? "1" : "0", 1)
+            } else {
+                unsetenv("EDUO_3DS_ASYNC")
+            }
         }
         guard defaults.bool(forKey: DSPerfProbe.overlayKey) else { E3DSSetStatsEnabled(false); return }
         E3DSSetStatsEnabled(true)
