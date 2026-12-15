@@ -423,6 +423,7 @@ static void RestoreInterruptedStates() {
 //   EDUO_3DS_HWSHADER=0|1   hardware vertex shaders
 //   EDUO_3DS_DISKCACHE=0|1  disk shader cache
 //   EDUO_3DS_SWRENDER=1     software renderer
+//   EDUO_3DS_SPIRV=0|1      fragment shaders: SPIR-V generator (1, default) or GLSL + glslang (0)
 //   EDUO_3DS_SHOTS=<dir>    top-screen BMP every 3 s into <dir>
 //   EDUO_3DS_MASH=1         taps A twice a second (intros, dialogue)
 static void ApplyDebugEnv() {
@@ -431,6 +432,7 @@ static void ApplyDebugEnv() {
     if (const char* e = getenv("EDUO_3DS_ASYNC")) v.async_shader_compilation.SetValue(atoi(e) != 0);
     if (const char* e = getenv("EDUO_3DS_HWSHADER")) v.use_hw_shader.SetValue(atoi(e) != 0);
     if (const char* e = getenv("EDUO_3DS_DISKCACHE")) v.use_disk_shader_cache.SetValue(atoi(e) != 0);
+    if (const char* e = getenv("EDUO_3DS_SPIRV")) v.spirv_shader_gen.SetValue(atoi(e) != 0);
     if (getenv("EDUO_3DS_NOAUDIO")) v.output_type.SetValue(AudioCore::SinkType::Null);
     if (getenv("EDUO_3DS_SWRENDER")) v.graphics_api.SetValue(Settings::GraphicsAPI::Software);
     // Always logged: a tester's log then says what the core really ran with.

@@ -60,6 +60,8 @@ struct SettingsView: View {
     @AppStorage("eDuo3DSCPU") private var cpu3DS = -1
     @AppStorage("eDuo3DSAccurateMul") private var accurateMul3DS = -1
     @AppStorage("eDuo3DSAsyncShaders") private var asyncShaders3DS = -1
+    @AppStorage("eDuo3DSSpirv") private var spirv3DS = -1
+    @AppStorage("eDuo3DSDiskCache") private var diskCache3DS = -1
     @AppStorage("eNDSFirmwareBoot") private var firmwareBoot = false
     @State private var showingBIOSSetup = false
     @State private var showProSheet = false
@@ -197,6 +199,16 @@ struct SettingsView: View {
                             Text(verbatim: "On").tag(1)
                             Text(verbatim: "Off").tag(0)
                         } label: { Text(verbatim: "3DS async shader compilation") }
+                        Picker(selection: $spirv3DS) {
+                            Text(verbatim: "Auto (SPIR-V)").tag(-1)
+                            Text(verbatim: "SPIR-V").tag(1)
+                            Text(verbatim: "GLSL").tag(0)
+                        } label: { Text(verbatim: "3DS fragment shader generator") }
+                        Picker(selection: $diskCache3DS) {
+                            Text(verbatim: "Auto (On)").tag(-1)
+                            Text(verbatim: "On").tag(1)
+                            Text(verbatim: "Off").tag(0)
+                        } label: { Text(verbatim: "3DS disk shader cache") }
                     } header: {
                         Text(verbatim: "TestFlight diagnostics")
                     } footer: {
