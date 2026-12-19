@@ -1,0 +1,139 @@
+--- a/src/core/hle/service/apt/apt.cpp	2026-12-19 09:52:39
++++ b/src/core/hle/service/apt/apt.cpp	2026-12-19 09:52:39
+@@ -2,6 +2,10 @@
+ // Licensed under GPLv2 or any later version
+ // Refer to the misc/licenses/gplv2.txt file included.
+ 
++#include <algorithm>
++#include <cmath>
++#include <cstdlib>
++#include <vector>
+ #include <boost/serialization/shared_ptr.hpp>
+ #include <boost/serialization/vector.hpp>
+ #include "common/archives.h"
+@@ -292,7 +296,117 @@
+ 
+     return false;
+ }
++
++// eDuo: player-set text metrics for the shared font (Settings > BIOS > System font), read
++// from the environment the frontend sets before boot: size and width in percent, line
++// spacing and baseline in pixels, and a fixed-advance (monospace) switch. The built-in
++// open replacement has wider glyphs than the console's font, so Japanese text can spill
++// out of its boxes; these let the player squeeze it back. All defaults = font untouched.
++static void TuneSharedFont(u8* f, std::size_t size) {
++    const auto env = [](const char* k, int d) {
++        const char* e = std::getenv(k);
++        return e ? std::atoi(e) : d;
++    };
++    const int size_pct = std::clamp(env("EDUO_3DS_FONT_SIZE", 100), 50, 150);
++    const int width_pct = std::clamp(env("EDUO_3DS_FONT_WIDTH", 100), 50, 150);
++    const int line = std::clamp(env("EDUO_3DS_FONT_LINE", 0), -20, 20);
++    const int shift = std::clamp(env("EDUO_3DS_FONT_BASELINE", 0), -10, 10);
++    const bool mono = env("EDUO_3DS_FONT_MONO", 0) != 0;
++    if (size_pct == 100 && width_pct == 100 && line == 0 && shift == 0 && !mono)
++        return;
+ 
++    const auto rd16 = [&](std::size_t o) { u16 v; std::memcpy(&v, f + o, 2); return v; };
++    const auto rd32 = [&](std::size_t o) { u32 v; std::memcpy(&v, f + o, 4); return v; };
++    if (size < 0x34 || std::memcmp(f + 0x14, "FINF", 4) != 0)
++        return;
++    const float sy = size_pct / 100.f, sx = sy * width_pct / 100.f;
++    const auto scale = [](int v, float s) { return static_cast<int>(std::lround(v * s)); };
++    const auto u8c = [](int v) { return static_cast<u8>(std::clamp(v, 0, 255)); };
++    const auto s8c = [](int v) { return static_cast<u8>(static_cast<s8>(std::clamp(v, -128, 127))); };
++    u8* finf = f + 0x14;
++    const u32 tglp_off = rd32(0x14 + 16) - 8, width_ptr = rd32(0x14 + 20);
++    if (tglp_off + 0x20 > size || std::memcmp(f + tglp_off, "TGLP", 4) != 0)
++        return;
++    u8* tglp = f + tglp_off;
++    const int cw = tglp[8], ch = tglp[9], baseline = tglp[10];
++    const u32 sheet_size = rd32(tglp_off + 12), data = rd32(tglp_off + 28);
++    const int sheets = rd16(tglp_off + 16), fmt = rd16(tglp_off + 18), cols = rd16(tglp_off + 20),
++              rows = rd16(tglp_off + 22), sw = rd16(tglp_off + 24), sh = rd16(tglp_off + 26);
++
++    // Redraw each glyph inside its own cell: scaled from the left edge and the baseline,
++    // then moved down by `shift`. Only A4 sheets (what system fonts use).
++    if (fmt == 11 && (sx != 1.f || sy != 1.f || shift != 0) &&
++        data + static_cast<u64>(sheets) * sheet_size <= size && (cw + 1) * cols <= sw &&
++        (ch + 1) * rows <= sh) {
++        const auto pos = [sw](int px, int py) { // 8x8 tiles, Z-order inside
++            const int x = px & 7, y = py & 7;
++            return (x & 1) + ((x >> 1) & 1) * 4 + ((x >> 2) & 1) * 16 + (px >> 3) * 64 + (y & 1) * 2 +
++                   ((y >> 1) & 1) * 8 + ((y >> 2) & 1) * 32 + (py >> 3) * sw * 8;
++        };
++        std::vector<float> cell(cw * ch);
++        for (int s = 0; s < sheets; ++s) {
++            u8* sheet = f + data + static_cast<std::size_t>(s) * sheet_size;
++            for (int r = 0; r < rows; ++r)
++                for (int c = 0; c < cols; ++c) {
++                    const int x0 = c * (cw + 1), y0 = r * (ch + 1);
++                    for (int y = 0; y < ch; ++y)
++                        for (int x = 0; x < cw; ++x) {
++                            const int p = pos(x0 + x, y0 + y);
++                            cell[y * cw + x] = (sheet[p >> 1] >> ((p & 1) * 4)) & 0xF;
++                        }
++                    const auto at = [&](int x, int y) {
++                        return x < 0 || y < 0 || x >= cw || y >= ch ? 0.f : cell[y * cw + x];
++                    };
++                    for (int y = 0; y < ch; ++y)
++                        for (int x = 0; x < cw; ++x) {
++                            const float fx = (x + 0.5f) / sx - 0.5f;
++                            const float fy = baseline + (y - shift - baseline + 0.5f) / sy - 0.5f;
++                            const int ix = static_cast<int>(std::floor(fx)), iy = static_cast<int>(std::floor(fy));
++                            const float ax = fx - ix, ay = fy - iy;
++                            const float v = (at(ix, iy) * (1 - ax) + at(ix + 1, iy) * ax) * (1 - ay) +
++                                            (at(ix, iy + 1) * (1 - ax) + at(ix + 1, iy + 1) * ax) * ay;
++                            const int p = pos(x0 + x, y0 + y), sh4 = (p & 1) * 4;
++                            u8& b = sheet[p >> 1];
++                            b = static_cast<u8>((b & ~(0xF << sh4)) |
++                                                (std::clamp(static_cast<int>(std::lround(v)), 0, 15) << sh4));
++                        }
++                }
++        }
++    }
++
++    // Advances: scaled with the glyphs; monospace = every glyph centred on one advance.
++    const int mono_adv = std::min(scale(cw, sx), 255);
++    const auto fix_width = [&](u8* e) {
++        const int left = scale(static_cast<s8>(e[0]), sx), glyph = scale(e[1], sx);
++        int adv = scale(e[2], sx);
++        if (mono && glyph > 0) {
++            adv = mono_adv;
++            e[0] = s8c((adv - glyph) / 2);
++        } else {
++            e[0] = s8c(left);
++        }
++        e[1] = u8c(glyph);
++        e[2] = u8c(adv);
++    };
++    fix_width(finf + 12);
++    for (u32 p = width_ptr, n = 0; p >= 8 && p - 8 + 16 <= size && n < 64; ++n) {
++        const u32 o = p - 8;
++        if (std::memcmp(f + o, "CWDH", 4) != 0)
++            break;
++        const int first = rd16(o + 8), last = rd16(o + 10);
++        for (int i = 0; i <= last - first && o + 16 + 3 * (i + 1) <= size; ++i)
++            fix_width(f + o + 16 + 3 * i);
++        p = rd32(o + 12);
++    }
++    finf[9] = u8c(std::max(1, scale(finf[9], sy) + line));               // line feed
++    finf[28] = u8c(scale(finf[28], sy));                                  // height
++    finf[29] = u8c(mono ? mono_adv : scale(finf[29], sx));                // width
++    finf[30] = u8c(scale(finf[30], sy));                                  // ascent
++    tglp[11] = u8c(mono ? mono_adv : scale(tglp[11], sx));                // max char width
++    LOG_INFO(Service_APT, "shared font tuned: size {}% width {}% line {:+} baseline {:+} mono {}",
++             size_pct, width_pct, line, shift, mono);
++}
++
+ void Module::APTInterface::GetSharedFont(Kernel::HLERequestContext& ctx) {
+     IPC::RequestParser rp(ctx);
+     IPC::RequestBuilder rb = rp.MakeBuilder(2, 2);
+@@ -315,6 +429,7 @@
+             apt->system.SetStatus(Core::System::ResultStatus::ErrorSystemFiles, "Shared fonts");
+             return;
+         }
++        TuneSharedFont(apt->shared_font_mem->GetPointer(0x80), apt->shared_font_mem->GetSize() - 0x80);
+     }
+ 
+     // The shared font has to be relocated to the new address before being passed to the

@@ -403,6 +403,10 @@ final class ThreeDSGameViewController: GCEventViewController {
         perfTimer?.invalidate(); perfTimer = nil
         perfLabel?.removeFromSuperview(); perfLabel = nil
         let defaults = UserDefaults.standard
+        // Game text metrics (Settings > BIOS > System font), read by patch 0013 when the game loads the font.
+        for (key, env) in SystemFontTuning.envKeys {
+            if let v = defaults.object(forKey: key) as? Int { setenv(env, String(v), 1) } else { unsetenv(env) }
+        }
         if DSPerfProbe.isTestBuild {
             let vsync = defaults.object(forKey: "eDuo3DSVSync") == nil ? -1 : defaults.integer(forKey: "eDuo3DSVSync")
             E3DSSetDiagnostics(Int32(vsync), defaults.bool(forKey: "eDuo3DSUnlimited"))
